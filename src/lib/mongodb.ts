@@ -1,9 +1,9 @@
 import mongoose from "mongoose";
 
-const mongoURI = process.env.MONGO_URI;
+const mongoURI = process.env.MONGODB_URI;
 
 if (!mongoURI) {
-  throw new Error("Please define MONGO_URI in .env.local");
+  throw new Error("Please define MONGODB_URI in .env.local");
 }
 
 interface MongooseCache {
@@ -32,5 +32,6 @@ export async function connectDB() {
   }
 
   cached.conn = await cached.promise;
+  console.log("Connected to MongoDB");
   return cached.conn;
 }
