@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import bcrypt from "bcrypt";
 import { connectDB } from "@/lib/mongodb";
 import User from "@/models/User";
 
@@ -7,7 +8,7 @@ export async function GET() {
   try {
     await connectDB();
 
-    // password field එක response එකෙන් hide කරලා users list එක ගන්නවා
+    // password field  hide from response and take  users list 
     const users = await User.find().select("-password");
 
     return NextResponse.json(
@@ -29,7 +30,6 @@ export async function GET() {
   }
 }
 
-// POST: http://localhost:3000/api/users
 export async function POST(request: NextRequest) {
   try {
     await connectDB();
@@ -44,7 +44,8 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
-
+    
+    //existing user check
     const existingUser = await User.findOne({ email: body.email });
     if (existingUser) {
       return NextResponse.json(
@@ -53,11 +54,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Password hash 
+    const passwordHash = await bcrypt.hash(body.password, 10);
+
     const createdUser = await User.create({
       email: body.email,
       firstName: body.firstName,
       lastName: body.lastName,
-      password: body.password,
+      password: passwordHash,
       isAdmin: typeof body.isAdmin === "boolean" ? body.isAdmin : false,
       isblocked: typeof body.isblocked === "boolean" ? body.isblocked : false,
       isEmailVerified:
@@ -67,7 +71,6 @@ export async function POST(request: NextRequest) {
       image: body.image || "/images/defaultProfile.png",
     });
 
-    // Response එකේදී password එක නොයවා safe object එකක් යවනවා
     const safeUser = createdUser.toObject();
     const { password: _password, ...userWithoutPassword } = safeUser;
 
