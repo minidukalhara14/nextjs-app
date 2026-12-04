@@ -4,7 +4,7 @@ import { connectDB } from "@/lib/mongodb";
 import User from "@/models/User";
 import { signAuthToken } from "@/lib/jwt";
 
-// POST: http://localhost:3000/api/auth/login
+// POST: http://localhost:3000/api/auth/loging
 export async function POST(req: NextRequest) {
   try {
     await connectDB();
