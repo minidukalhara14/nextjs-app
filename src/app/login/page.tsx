@@ -26,7 +26,6 @@ export default function LoginPage() {
     try {
       setLoading(true);
 
-      // ඔයාගේ backend login endpoint එක මෙතනට ගැලපෙන ලෙස තබාගන්න (උදා: /api/auth/login හෝ /api/users/login)
       const res = await axios.post("/api/auth/login", {
         email: email.trim(),
         password,
@@ -48,8 +47,7 @@ export default function LoginPage() {
 
       toast.success("Logged in successfully!");
 
-      const role = String(user?.role || "").toLowerCase();
-      if (role === "admin") {
+      if (user?.isAdmin === true) {
         router.push("/admin/products");
       } else {
         router.push("/");
